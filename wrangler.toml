@@ -2,6 +2,16 @@ name = "cfmemos"
 main = "worker/src/index.ts"
 compatibility_date = "2025-05-01"
 
+# 自定义域名（代码管理，部署时自动维护绑定与证书）
+# 旧域名先保留，两个入口并存
+routes = [
+  { pattern = "me.hssos.com", custom_domain = true },
+  { pattern = "me.704878.xyz", custom_domain = true },
+]
+
+# 保留 workers.dev 入口（写 routes 后默认会被关闭）
+workers_dev = true
+
 [assets]
 directory = "./web/dist"
 binding = "ASSETS"
