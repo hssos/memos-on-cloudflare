@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 interface SkeletonProps {
   showCreator?: boolean;
   count?: number;
+  fullWidth?: boolean;
 }
 
 const skeletonBase = "bg-muted/70 rounded animate-pulse";
@@ -40,8 +41,8 @@ const MemoCardSkeleton = ({ showCreator, index }: { showCreator?: boolean; index
  * Memo list loading skeleton - shows card structure while loading.
  * Only use for memo lists in PagedMemoList component.
  */
-const Skeleton = ({ showCreator = false, count = 4 }: SkeletonProps) => (
-  <div className="w-full max-w-2xl mx-auto">
+const Skeleton = ({ showCreator = false, count = 4, fullWidth = false }: SkeletonProps) => (
+  <div className={cn("w-full mx-auto", fullWidth ? "max-w-none" : "max-w-[var(--content-max)]")}>
     {Array.from({ length: count }, (_, i) => (
       <MemoCardSkeleton key={i} showCreator={showCreator} index={i} />
     ))}

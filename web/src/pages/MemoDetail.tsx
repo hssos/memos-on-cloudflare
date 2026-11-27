@@ -77,14 +77,14 @@ const MemoDetail = () => {
   const mentionResolutionContents = [displayMemo.content, ...comments.map((comment: { content: string }) => comment.content)];
 
   return (
-    <section className="@container w-full max-w-5xl min-h-full flex flex-col justify-start items-center sm:pt-3 md:pt-6 pb-8">
+    <section className="@container w-full min-h-full flex flex-col justify-start items-center sm:pt-3 md:pt-6 pb-8">
       {!md && (
         <MobileHeader>
           <MemoDetailSidebarDrawer memo={displayMemo} onShareImageOpen={() => setShareImageDialogOpen(true)} />
         </MobileHeader>
       )}
       <MentionResolutionProvider contents={mentionResolutionContents}>
-        <div className={cn("w-full flex flex-row justify-start items-start px-4 sm:px-6 gap-4")}>
+        <div className={cn("mx-auto w-full max-w-[calc(var(--content-max)+19rem)] flex flex-row justify-start items-start px-4 sm:px-6 gap-4")}>
           <div className={cn("w-full md:w-[calc(100%-15rem)]")}>
             {parentMemo && (
               <div className="w-auto inline-block mb-2">

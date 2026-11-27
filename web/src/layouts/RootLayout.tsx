@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Outlet, useLocation, useSearchParams } from "react-router-dom";
 import usePrevious from "react-use/lib/usePrevious";
+import AppSidebar from "@/components/AppSidebar";
 import Navigation from "@/components/Navigation";
 import { useInstance } from "@/contexts/InstanceContext";
 import { useMemoFilterContext } from "@/contexts/MemoFilterContext";
@@ -30,6 +31,7 @@ const RootLayout = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const sm = useMediaQuery("sm");
+  const md = useMediaQuery("md");
   const { profile } = useInstance();
   const { removeFilter } = useMemoFilterContext();
   const { pathname } = location;
@@ -43,8 +45,9 @@ const RootLayout = () => {
   }, [prevPathname, pathname, searchParams, removeFilter]);
 
   return (
-    <div className="w-full min-h-full flex flex-row justify-center items-start sm:pl-16">
-      {sm && (
+    <div className={cn("w-full min-h-full flex flex-row justify-start items-start", sm && !md && "pl-16")}>
+      {/* Narrow (tablet) viewport keeps the compact icon rail. */}
+      {sm && !md && (
         <div
           className={cn(
             "group flex flex-col justify-start items-start fixed top-0 left-0 select-none h-full bg-sidebar",
@@ -55,7 +58,9 @@ const RootLayout = () => {
           <Navigation className="py-4 md:pt-6" collapsed={true} />
         </div>
       )}
-      <main className="w-full h-auto grow shrink flex flex-col justify-start items-center">
+      {/* Desktop gets a single merged sidebar instead of rail + separate panel. */}
+      {md && <AppSidebar />}
+      <main className="w-full h-auto grow shrink min-w-0 flex flex-col justify-start items-center">
         {profile.demo && <DemoBanner />}
         <Outlet />
       </main>

@@ -53,7 +53,8 @@ const App = () => {
 
     document.title = instanceGeneralSetting.customProfile.title;
     const link = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
-    link.href = instanceGeneralSetting.customProfile.logoUrl || "/logo.webp";
+    // Tab icons need the solid mark — the line-art logo turns to mush at 16-32px.
+    link.href = instanceGeneralSetting.customProfile.logoUrl || "/favicon-32x32.png";
   }, [instanceGeneralSetting.customProfile]);
 
   return (

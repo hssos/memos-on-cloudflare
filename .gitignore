@@ -5,3 +5,14 @@ dist/
 .env
 *.log
 .claude
+
+# 本地数据库导出（含笔记正文，绝不入库）
+backup-*.sql
+*.sqlite
+*.sqlite3
+
+# 系统与编辑器杂项
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

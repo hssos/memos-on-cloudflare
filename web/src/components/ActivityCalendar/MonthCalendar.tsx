@@ -45,6 +45,7 @@ export const MonthCalendar = memo((props: MonthCalendarProps) => {
     className,
     disableTooltips = false,
     timeBasis = "create_time",
+    flat = false,
   } = props;
   const t = useTranslate();
   const { generalSetting } = useInstance();
@@ -67,7 +68,7 @@ export const MonthCalendar = memo((props: MonthCalendarProps) => {
     <div className={cn("flex flex-col", className)} role="grid" aria-label={`Calendar for ${month}`}>
       <WeekdayHeader weekDays={rotatedWeekDays} size={size} />
 
-      <div className={cn("grid grid-cols-7", gridStyle.gap)} role="rowgroup">
+      <div className={cn("grid grid-cols-7", flat ? "gap-1" : gridStyle.gap)} role="rowgroup">
         {flatDays.map((day) => (
           <CalendarCell
             key={day.date}
@@ -77,6 +78,7 @@ export const MonthCalendar = memo((props: MonthCalendarProps) => {
             onClick={onClick}
             size={size}
             disableTooltip={disableTooltips}
+            flat={flat}
           />
         ))}
       </div>

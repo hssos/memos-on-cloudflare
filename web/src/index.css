@@ -3,6 +3,34 @@
 @import "./themes/default.css";
 
 @layer base {
+  /*
+   * 正文列宽（单一旋钮）
+   * 默认 672px（官方原值），随屏幕加宽逐级放大，避免超宽屏两侧大片留白。
+   * 其他页面用 calc(var(--content-max) + Nrem) 推导自己的上限，
+   * 保证翻页时正文宽度不跳变。
+   */
+  :root {
+    --content-max: 42rem; /* 672px */
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --content-max: 48rem; /* 768px */
+    }
+  }
+
+  @media (min-width: 1280px) {
+    :root {
+      --content-max: 56rem; /* 896px */
+    }
+  }
+
+  @media (min-width: 1600px) {
+    :root {
+      --content-max: 64rem; /* 1024px */
+    }
+  }
+
   * {
     @apply border-border outline-none ring-0;
     scrollbar-color: color-mix(in oklch, var(--muted-foreground) 55%, transparent) transparent;

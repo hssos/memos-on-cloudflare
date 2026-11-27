@@ -41,3 +41,10 @@
   --sidebar-accent: oklch(0.31 0.015 250);
   --sidebar-accent-foreground: oklch(0.9 0.006 255);
 }
+
+/* The brand glyph is a transparent black line-art PNG, so it would vanish on a
+   dark surface. Invert only the default logo (custom uploaded logos keep their
+   own colours). */
+.brand-logo {
+  filter: invert(1);
+}

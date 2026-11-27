@@ -244,6 +244,13 @@
       "has-task-list": "hasTaskList",
       "label": "Filters"
     },
+    "full-width": "Full width",
+    "full-width-hint": "Use the full width of the memo timeline.",
+    "layout": "Layout",
+    "layout-auto": "Auto",
+    "layout-list": "List",
+    "layout-three-columns": "3 cols",
+    "layout-two-columns": "2 cols",
     "links": "Links",
     "load-more": "Load more",
     "no-archived-memos": "No archived memos.",
@@ -251,6 +258,7 @@
     "newest-first": "Newest first",
     "oldest-first": "Oldest first",
     "order": "Order",
+    "order-direction": "Direction",
     "order-by": "Order By",
     "outline": "Outline",
     "search-placeholder": "Search memos...",
@@ -330,7 +338,9 @@
     "nickname-change-disabled": "Changing nickname is disabled",
     "username-change-admin-only": "Changing username requires admin privileges",
     "username-change-disabled": "Changing username is disabled",
-    "user-not-found": "User not found"
+    "user-not-found": "User not found",
+    "cannot-delete-self": "You cannot delete your own account",
+    "cannot-delete-last-admin": "Cannot delete the last admin"
   },
   "reference": {
     "add-references": "Add references",

@@ -7,10 +7,11 @@ import { MonthNavigator } from "./MonthNavigator";
 
 interface Props {
   statisticsData: StatisticsData;
+  flat?: boolean;
 }
 
 const StatisticsView = (props: Props) => {
-  const { statisticsData } = props;
+  const { statisticsData, flat } = props;
   const { activityStats, timeBasis } = statisticsData;
   const navigateToDateFilter = useDateFilterNavigation();
   const [visibleMonthString, setVisibleMonthString] = useState(dayjs().format("YYYY-MM"));
@@ -31,6 +32,7 @@ const StatisticsView = (props: Props) => {
           maxCount={calculateMaxCount(activityStats)}
           onClick={navigateToDateFilter}
           timeBasis={timeBasis}
+          flat={flat}
         />
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { Edit3Icon, MoreVerticalIcon, PlusIcon, TrashIcon } from "lucide-react";
+import { Edit3Icon, LayersIcon, MoreVerticalIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -62,8 +62,8 @@ function ShortcutsSection() {
   };
 
   return (
-    <div className="w-full flex flex-col justify-start items-start mt-3 px-1 h-auto shrink-0 flex-nowrap">
-      <div className="flex flex-row justify-between items-center w-full gap-1 mb-1 text-sm leading-6 text-muted-foreground select-none">
+    <div className="w-full flex flex-col justify-start items-start mt-4 h-auto shrink-0 flex-nowrap">
+      <div className="flex flex-row justify-between items-center w-full gap-1 mb-1 px-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70 select-none">
         <span>{t("common.shortcuts")}</span>
         <TooltipProvider>
           <Tooltip>
@@ -76,7 +76,7 @@ function ShortcutsSection() {
           </Tooltip>
         </TooltipProvider>
       </div>
-      <div className="w-full flex flex-row justify-start items-center relative flex-wrap gap-x-2 gap-y-1">
+      <div className="w-full flex flex-col justify-start items-stretch gap-0.5">
         {shortcuts.map((shortcut) => {
           const shortcutId = getShortcutId(shortcut.name);
           const maybeEmoji = shortcut.title.split(" ")[0];
@@ -86,18 +86,21 @@ function ShortcutsSection() {
           return (
             <div
               key={shortcutId}
-              className="shrink-0 w-full text-sm rounded-md leading-6 flex flex-row justify-between items-center select-none gap-2 text-muted-foreground"
+              className={cn(
+                "group w-full flex flex-row justify-between items-center gap-2 rounded-md px-1.5 py-1 text-sm leading-5 select-none",
+                selected ? "bg-sidebar-accent text-primary font-medium" : "text-muted-foreground hover:bg-sidebar-accent/60",
+              )}
             >
               <span
-                className={cn("truncate cursor-pointer text-muted-foreground", selected && "text-primary font-medium")}
+                className="flex min-w-0 flex-row items-center gap-1.5 cursor-pointer"
                 onClick={() => (selected ? setShortcut(undefined) : setShortcut(shortcutId))}
               >
-                {emoji && <span className="text-base mr-1">{emoji}</span>}
-                {title.trim()}
+                {emoji ? <span className="shrink-0 text-base leading-none">{emoji}</span> : <LayersIcon className="size-3.5 shrink-0 opacity-60" />}
+                <span className="truncate">{title.trim()}</span>
               </span>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <MoreVerticalIcon className="w-4 h-auto shrink-0 text-muted-foreground cursor-pointer hover:text-foreground" />
+                  <MoreVerticalIcon className="w-4 h-auto shrink-0 text-muted-foreground cursor-pointer opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" alignOffset={-12}>
                   <DropdownMenuItem onClick={() => handleEditShortcut(shortcut)}>

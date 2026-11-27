@@ -1,18 +1,25 @@
 import { createContext, type ReactNode, useContext, useState } from "react";
 
 export type MemoTimeBasis = "create_time" | "update_time";
+export type MemoLayout = "list" | "2" | "3" | "auto";
 
 interface ViewState {
   orderByTimeAsc: boolean;
   timeBasis?: MemoTimeBasis;
   sortTimeField?: MemoTimeBasis;
+  layout?: MemoLayout;
+  fullWidth?: boolean;
 }
 
 interface ViewContextValue {
   orderByTimeAsc: boolean;
   timeBasis: MemoTimeBasis;
+  layout: MemoLayout;
+  fullWidth: boolean;
   toggleSortOrder: () => void;
   setTimeBasis: (field: MemoTimeBasis) => void;
+  setLayout: (layout: MemoLayout) => void;
+  setFullWidth: (fullWidth: boolean) => void;
 }
 
 const ViewContext = createContext<ViewContextValue | null>(null);
@@ -27,19 +34,25 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         const data = JSON.parse(cached) as Partial<ViewState>;
         const cachedTimeBasis = data.timeBasis ?? data.sortTimeField;
         const timeBasis = cachedTimeBasis === "create_time" || cachedTimeBasis === "update_time" ? cachedTimeBasis : undefined;
+        const cachedLayout = data.layout;
+        const layout: MemoLayout = cachedLayout === "2" || cachedLayout === "3" || cachedLayout === "auto" ? cachedLayout : "list";
         return {
           orderByTimeAsc: Boolean(data.orderByTimeAsc ?? false),
           timeBasis,
+          layout,
+          fullWidth: Boolean(data.fullWidth ?? false),
         };
       }
     } catch (error) {
       console.warn("Failed to load view settings from localStorage:", error);
     }
-    return { orderByTimeAsc: false };
+    return { orderByTimeAsc: false, layout: "list", fullWidth: false };
   };
 
   const [viewState, setViewState] = useState(getInitialState);
   const timeBasis = viewState.timeBasis ?? "create_time";
+  const layout = viewState.layout ?? "list";
+  const fullWidth = viewState.fullWidth ?? false;
 
   const persistToStorage = (newState: ViewState) => {
     try {
@@ -65,13 +78,33 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const setLayout = (nextLayout: MemoLayout) => {
+    setViewState((prev) => {
+      const newState = { ...prev, layout: nextLayout };
+      persistToStorage(newState);
+      return newState;
+    });
+  };
+
+  const setFullWidth = (nextFullWidth: boolean) => {
+    setViewState((prev) => {
+      const newState = { ...prev, fullWidth: nextFullWidth };
+      persistToStorage(newState);
+      return newState;
+    });
+  };
+
   return (
     <ViewContext.Provider
       value={{
         orderByTimeAsc: viewState.orderByTimeAsc,
         timeBasis,
+        layout,
+        fullWidth,
         toggleSortOrder,
         setTimeBasis,
+        setLayout,
+        setFullWidth,
       }}
     >
       {children}

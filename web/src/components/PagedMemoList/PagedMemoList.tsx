@@ -1,14 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowUpIcon } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MentionResolutionProvider } from "@/components/MemoContent/MentionResolutionContext";
 import { deriveDefaultCreateTimeFromFilters } from "@/components/MemoEditor/utils/deriveDefaultCreateTime";
 import { Button } from "@/components/ui/button";
 import { userServiceClient } from "@/connect";
 import { useMemoFilterContext } from "@/contexts/MemoFilterContext";
+import { useView } from "@/contexts/ViewContext";
 import { DEFAULT_LIST_MEMOS_PAGE_SIZE } from "@/helpers/consts";
+import useMediaQuery from "@/hooks/useMediaQuery";
 import { useInfiniteMemos } from "@/hooks/useMemoQueries";
 import { userKeys } from "@/hooks/useUserQueries";
+import { cn } from "@/lib/utils";
 import { State } from "@/types/proto/api/v1/common_pb";
 import type { Memo } from "@/types/proto/api/v1/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
@@ -86,6 +89,26 @@ const PagedMemoList = (props: Props) => {
   const t = useTranslate();
   const queryClient = useQueryClient();
   const { filters } = useMemoFilterContext();
+  const { layout, fullWidth } = useView();
+  const md = useMediaQuery("md");
+
+  // Multi-column layouts need room to breathe; phones always stay single column.
+  const effectiveLayout = md ? layout : "list";
+  const columnStyle = useMemo<CSSProperties | undefined>(() => {
+    if (effectiveLayout === "list") return undefined;
+    // "auto" leaves the count to the browser so it fills the available width.
+    if (effectiveLayout === "auto") return { columnWidth: "20rem", columnGap: "0.75rem" };
+    return { columnCount: Number(effectiveLayout), columnGap: "0.75rem" };
+  }, [effectiveLayout]);
+
+  // Multi-column needs extra room, otherwise cards get too narrow to read.
+  const widthClassName = fullWidth
+    ? "max-w-none"
+    : effectiveLayout === "2"
+      ? "max-w-[calc(var(--content-max)+10rem)]"
+      : effectiveLayout === "3"
+        ? "max-w-[calc(var(--content-max)+22rem)]"
+        : "max-w-[var(--content-max)]";
 
   const showMemoEditor = props.showMemoEditor ?? false;
   const defaultCreateTime = useMemo(() => deriveDefaultCreateTimeFromFilters(filters), [filters]);
@@ -151,10 +174,10 @@ const PagedMemoList = (props: Props) => {
 
   const children = (
     <MentionResolutionProvider contents={sortedMemoList.map((memo) => memo.content)}>
-      <div className="flex flex-col justify-start w-full max-w-2xl mx-auto">
+      <div className={cn("flex flex-col justify-start w-full mx-auto", widthClassName)}>
         {/* Show skeleton loader during initial load */}
         {isLoading ? (
-          <Skeleton showCreator={props.showCreator} count={4} />
+          <Skeleton showCreator={props.showCreator} count={4} fullWidth={fullWidth} />
         ) : (
           <>
             {showMemoEditor ? (
@@ -168,10 +191,19 @@ const PagedMemoList = (props: Props) => {
               </Suspense>
             ) : null}
             <MemoFilters />
-            {sortedMemoList.map((memo) => props.renderer(memo))}
+            <div style={columnStyle} className="w-full">
+              {sortedMemoList.map((memo) => (
+                <div
+                  key={`${memo.name}-${memo.updateTime}`}
+                  className={cn(effectiveLayout !== "list" && "break-inside-avoid")}
+                >
+                  {props.renderer(memo)}
+                </div>
+              ))}
+            </div>
 
             {/* Loading indicator for pagination */}
-            {isFetchingNextPage && <Skeleton showCreator={props.showCreator} count={2} />}
+            {isFetchingNextPage && <Skeleton showCreator={props.showCreator} count={2} fullWidth={fullWidth} />}
 
             {/* Empty state or back-to-top button */}
             {!isFetchingNextPage && (

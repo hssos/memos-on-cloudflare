@@ -31,6 +31,8 @@ export interface MonthCalendarProps {
   className?: string;
   disableTooltips?: boolean;
   timeBasis?: MemoTimeBasis;
+  /** Borderless, background-less cells for narrow sidebars. */
+  flat?: boolean;
 }
 
 export interface YearCalendarProps {

@@ -30,12 +30,22 @@ const getGeneralSetting = async (db: D1Database) => {
   }
 };
 
+// The web client speaks proto enums (2 = ADMIN, 3 = USER) while this worker compares
+// role strings. Persisting the raw client value leaves rows like "2" / "3.0" that never
+// match "ADMIN", so both read and write paths normalise through here.
+function normalizeUserRole(value: unknown): "ADMIN" | "USER" | undefined {
+  const numeric = typeof value === "number" ? value : typeof value === "string" ? Number(value) : Number.NaN;
+  if (value === "ADMIN" || numeric === 2) return "ADMIN";
+  if (value === "USER" || numeric === 3) return "USER";
+  return undefined;
+}
+
 export function formatUser(user: userDB.UserRow, options: { includeEmail?: boolean } = {}) {
   return {
     name: `users/${user.username}`,
     id: user.id,
     username: user.username,
-    role: user.role,
+    role: normalizeUserRole(user.role) ?? "USER",
     displayName: user.nickname,
     nickname: user.nickname,
     email: options.includeEmail ? user.email : "",
@@ -93,8 +103,11 @@ function appendStatsVisibilityFilter(conditions: string[], targetUserId: number,
 // List users
 userRoutes.get("/", authOptional, async (c) => {
   const currentUser = c.get("user");
-  const includeEmail = currentUser?.role === "ADMIN";
-  const users = await userDB.listUsers(c.env.DB, { rowStatus: "NORMAL" });
+  const isAdmin = currentUser?.role === "ADMIN";
+  const includeEmail = isAdmin;
+  // Admins must also see archived members: the UI only renders "restore" / "delete"
+  // for ARCHIVED users, so filtering them out would make that flow unreachable.
+  const users = await userDB.listUsers(c.env.DB, isAdmin ? undefined : { rowStatus: "NORMAL" });
   return c.json({ users: users.map((user) => formatUser(user, { includeEmail })), nextPageToken: "", totalSize: users.length });
 });
 
@@ -277,7 +290,7 @@ userRoutes.post("/", async (c) => {
   if (existing) return c.json({ error: "Username taken" }, 409);
 
   // Only admin can create admin users
-  const role = isAdmin && userData.role === 2 ? "ADMIN" : "USER";
+  const role = isAdmin && normalizeUserRole(userData.role) === "ADMIN" ? "ADMIN" : "USER";
   const passwordHash = await hashPassword(password);
   const user = await userDB.createUser(c.env.DB, { username, passwordHash, role });
   await deleteCachedKeys(c.env.CACHE, ["instance:profile", "user:stats:all", "user:stats:all:public"]);
@@ -322,7 +335,11 @@ userRoutes.patch("/:username", authRequired, async (c) => {
   if (body.avatarUrl !== undefined) updateData.avatar_url = body.avatarUrl;
   if (body.description !== undefined) updateData.description = body.description;
   if (body.password) updateData.password_hash = await hashPassword(body.password);
-  if (body.role && currentUser.role === "ADMIN") updateData.role = body.role;
+  if (body.role && currentUser.role === "ADMIN") {
+    const role = normalizeUserRole(body.role);
+    if (!role) return c.json({ error: "Invalid user role" }, 400);
+    updateData.role = role;
+  }
   if (body.username !== undefined) {
     if (currentUser.role === "ADMIN") {
       updateData.username = body.username;
@@ -360,6 +377,19 @@ userRoutes.delete("/:username", authRequired, async (c) => {
 
   const user = await userDB.findUserByUsername(c.env.DB, username);
   if (!user) return c.json({ error: "User not found" }, 404);
+
+  // Guard rails: an admin must not delete their own account, and the last remaining
+  // admin can never be removed — either case locks the instance out of administration.
+  if (user.id === currentUser.id) {
+    return c.json(createErrorBody("You cannot delete your own account", { errorKey: "message.cannot-delete-self" }), 403);
+  }
+  if (normalizeUserRole(user.role) === "ADMIN") {
+    const allUsers = await userDB.listUsers(c.env.DB);
+    const adminCount = allUsers.filter((u) => normalizeUserRole(u.role) === "ADMIN").length;
+    if (adminCount <= 1) {
+      return c.json(createErrorBody("Cannot delete the last admin", { errorKey: "message.cannot-delete-last-admin" }), 403);
+    }
+  }
 
   await userDB.deleteUser(c.env.DB, user.id);
   await deleteCachedKeys(c.env.CACHE, ["instance:profile", "user:stats:all", "user:stats:all:public", ...getUserStatsCacheKeys(user.username)]);

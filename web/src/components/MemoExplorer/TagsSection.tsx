@@ -37,9 +37,12 @@ const TagsSection = (props: Props) => {
   };
 
   return (
-    <div className="w-full flex flex-col justify-start items-start mt-3 px-1 h-auto shrink-0 flex-nowrap">
-      <div className="flex flex-row justify-between items-center w-full gap-1 mb-1 text-sm leading-6 text-muted-foreground select-none">
-        <span>{t("common.tags")}</span>
+    <div className="w-full flex flex-col justify-start items-start mt-4 h-auto shrink-0 flex-nowrap">
+      <div className="flex flex-row justify-between items-center w-full gap-1 mb-1 px-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70 select-none">
+        <span className="flex items-center gap-1.5">
+          {t("common.tags")}
+          {tags.length > 0 && <span className="tabular-nums opacity-60">{tags.length}</span>}
+        </span>
         {tags.length > 0 && (
           <Popover>
             <PopoverTrigger>
@@ -62,25 +65,27 @@ const TagsSection = (props: Props) => {
         treeMode ? (
           <TagTree tagAmounts={tags} expandSubTags={!!treeAutoExpand} />
         ) : (
-          <div className="w-full flex flex-row justify-start items-center relative flex-wrap gap-x-2 gap-y-1.5">
+          <div className="w-full flex flex-col justify-start items-stretch gap-0.5">
             {tags.map(([tag, amount]) => {
               const isActive = getFiltersByFactor("tagSearch").some((filter: MemoFilter) => filter.value === tag);
               return (
-                <div
+                <button
                   key={tag}
+                  type="button"
                   className={cn(
-                    "shrink-0 w-auto max-w-full text-sm rounded-md leading-6 flex flex-row justify-start items-center select-none cursor-pointer transition-colors",
-                    "hover:opacity-80",
-                    isActive ? "text-primary" : "text-muted-foreground",
+                    "group w-full flex flex-row justify-between items-center gap-2 rounded-md px-1.5 py-1 text-sm leading-5 transition-colors select-none",
+                    isActive
+                      ? "bg-sidebar-accent text-primary font-medium"
+                      : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
                   )}
                   onClick={() => handleTagClick(tag)}
                 >
-                  <HashIcon className="w-4 h-auto shrink-0" />
-                  <div className="inline-flex flex-nowrap ml-0.5 gap-0.5 max-w-[calc(100%-16px)]">
-                    <span className={cn("truncate", isActive ? "font-medium" : "")}>{tag}</span>
-                    {amount > 1 && <span className="opacity-60 shrink-0">({amount})</span>}
-                  </div>
-                </div>
+                  <span className="flex min-w-0 flex-row items-center gap-1.5">
+                    <HashIcon className="size-3.5 shrink-0 opacity-60" />
+                    <span className="truncate">{tag}</span>
+                  </span>
+                  <span className="shrink-0 text-xs tabular-nums opacity-50 group-hover:opacity-80">{amount}</span>
+                </button>
               );
             })}
           </div>

@@ -5,7 +5,11 @@ import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
 import MemoDisplaySettingMenu from "./MemoDisplaySettingMenu";
 
-const SearchBar = () => {
+interface Props {
+  autoFocus?: boolean;
+}
+
+const SearchBar = (props: Props) => {
   const t = useTranslate();
   const { addFilter } = useMemoFilterContext();
   const [queryText, setQueryText] = useState("");
@@ -39,6 +43,7 @@ const SearchBar = () => {
         className={cn("w-full text-sidebar-foreground leading-6 bg-sidebar border border-border text-sm rounded-lg p-1 pl-8 outline-0")}
         placeholder={t("memo.search-placeholder")}
         value={queryText}
+        autoFocus={props.autoFocus}
         onChange={onTextChange}
         onKeyDown={onKeyDown}
         ref={inputRef}

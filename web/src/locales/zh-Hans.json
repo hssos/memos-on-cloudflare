@@ -236,6 +236,13 @@
       "has-task-list": "有待办",
       "label": "过滤器"
     },
+    "full-width": "全宽显示",
+    "full-width-hint": "使用备忘录时间线的全部宽度。",
+    "layout": "布局",
+    "layout-auto": "自动",
+    "layout-list": "列表",
+    "layout-three-columns": "3 列",
+    "layout-two-columns": "2 列",
     "links": "链接",
     "load-more": "加载更多",
     "no-archived-memos": "没有已归档备忘录。",
@@ -243,6 +250,7 @@
     "newest-first": "最新优先",
     "oldest-first": "最早优先",
     "order": "顺序",
+    "order-direction": "排序方式",
     "order-by": "排序",
     "search-placeholder": "搜索备忘录",
     "shown-time": "显示时间",
@@ -322,7 +330,9 @@
     "nickname-change-disabled": "已禁止修改昵称",
     "username-change-admin-only": "修改用户名需要管理员权限",
     "username-change-disabled": "已禁止修改用户名",
-    "user-not-found": "未找到该用户"
+    "user-not-found": "未找到该用户",
+    "cannot-delete-self": "不能删除自己的账号",
+    "cannot-delete-last-admin": "不能删除最后一个管理员"
   },
   "reference": {
     "add-references": "添加引用",
